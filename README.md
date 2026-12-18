@@ -155,10 +155,10 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
    產出在 `find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk`。
 5. 發布到 GitHub Release（家人從這裡下載）。先把檔名改成帶版本號的名字，再上傳：
    ```bash
-   cp find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk find-my-family-app/androidApp/build/find-my-family-0.1.0.apk
+   cp find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk find-my-family-app/androidApp/build/find-my-family-<版本>.apk
    ```
    ```bash
-   gh release create v0.1.0 find-my-family-app/androidApp/build/find-my-family-0.1.0.apk -R beethoreven/find-my-family-app --title v0.1.0 --notes "第一版"
+   gh release create v<版本> find-my-family-app/androidApp/build/find-my-family-<版本>.apk -R beethoreven/find-my-family-app --title v<版本> --notes "<這一版改了什麼>"
    ```
 6. 每支手機用瀏覽器打開 <https://github.com/beethoreven/find-my-family-app/releases/latest>，下載 APK 安裝（第一次會要求允許「安裝不明來源的應用程式」）。打開 App、登入，照畫面上的引導完成位置權限（選「一律允許」）、通知與電池設定。
 
@@ -328,10 +328,10 @@ Done when: "你在哪兒" is installed on a phone, signs in with Google and show
    The output is `find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk`.
 5. Publish it as a GitHub Release (family members download it from there). First give the file a name with the version, then upload it:
    ```bash
-   cp find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk find-my-family-app/androidApp/build/find-my-family-0.1.0.apk
+   cp find-my-family-app/androidApp/build/outputs/apk/release/androidApp-release.apk find-my-family-app/androidApp/build/find-my-family-<version>.apk
    ```
    ```bash
-   gh release create v0.1.0 find-my-family-app/androidApp/build/find-my-family-0.1.0.apk -R beethoreven/find-my-family-app --title v0.1.0 --notes "First version"
+   gh release create v<version> find-my-family-app/androidApp/build/find-my-family-<version>.apk -R beethoreven/find-my-family-app --title v<version> --notes "<what changed>"
    ```
 6. On each phone, open <https://github.com/beethoreven/find-my-family-app/releases/latest> in the browser, download the APK and install it (the first time, the phone asks to allow installing unknown apps). Open the app, sign in, and follow the on-screen guide for location permission (choose "Allow all the time"), notifications and battery settings.
 
