@@ -94,12 +94,13 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 
 確認做過了：`https://router-backend-3hl2.onrender.com/find-my-family/ready` 回 `"ok": true`。
 
-1. 到 <https://dashboard.render.com/> 打開 router-backend 的服務 → **Environment** → **Add Environment Variable**，加入下表的變數（值不要加引號）。
-2. `FIND_MY_FAMILY__SESSION_SECRET` 用下面的指令產生一個新的亂數，不能和其他 App 共用：
+1. **先確認 router-backend 已經部署了有 find-my-family 的版本**（Part A 第 3 步的 PR 合併了）：打開 `https://router-backend-3hl2.onrender.com/ready`，`apps` 裡要有 `find-my-family`。還沒有就先不要設變數：服務啟動時會檢查每個變數的前綴，認不得 `FIND_MY_FAMILY__` 就拒絕啟動，那次部署會失敗（Render 會繼續跑舊版，不影響其他 App）。
+2. 到 <https://dashboard.render.com/> 打開 router-backend 的服務 → **Environment** → **Add Environment Variable**，加入下表的變數（值不要加引號）。
+3. `FIND_MY_FAMILY__SESSION_SECRET` 用下面的指令產生一個新的亂數，不能和其他 App 共用：
    ```bash
    python3 -c "import secrets; print(secrets.token_hex(32))"
    ```
-3. 按 **Save, rebuild, and deploy**。部署完成後打開上面「確認做過了」的網址。
+4. 按 **Save, rebuild, and deploy**。部署完成後打開上面「確認做過了」的網址。
 
 | 變數 | 必填 | 說明 |
 |---|---|---|
@@ -267,12 +268,13 @@ Done when: <https://console.cloud.google.com/apis/credentials> lists the three f
 
 Done when: `https://router-backend-3hl2.onrender.com/find-my-family/ready` answers `"ok": true`.
 
-1. At <https://dashboard.render.com/>, open the router-backend service → **Environment** → **Add Environment Variable**, and add the variables in the table below (no quotes around values).
-2. Generate a fresh random value for `FIND_MY_FAMILY__SESSION_SECRET`; it must not be shared with any other app:
+1. **First make sure router-backend is running a version with find-my-family** (the pull request in Part A step 3 is merged): open `https://router-backend-3hl2.onrender.com/ready`; `apps` must list `find-my-family`. If it doesn't, don't set the variables yet: the service checks every variable's prefix at start-up and refuses to start on one it doesn't recognise, so that deploy fails (Render keeps the previous version running; other apps are unaffected).
+2. At <https://dashboard.render.com/>, open the router-backend service → **Environment** → **Add Environment Variable**, and add the variables in the table below (no quotes around values).
+3. Generate a fresh random value for `FIND_MY_FAMILY__SESSION_SECRET`; it must not be shared with any other app:
    ```bash
    python3 -c "import secrets; print(secrets.token_hex(32))"
    ```
-3. Click **Save, rebuild, and deploy**. When the deploy finishes, open the "Done when" URL above.
+4. Click **Save, rebuild, and deploy**. When the deploy finishes, open the "Done when" URL above.
 
 | Variable | Required | Description |
 |---|---|---|
