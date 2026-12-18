@@ -1,0 +1,9 @@
+# 白名單:meta repo 只放 README、.gitignore、.gitmodules 與子模組。
+# 規格、討論、本機工具與 CLAUDE.md 都只留本機。
+/*
+!/README.md
+!/.gitignore
+!/.gitmodules
+!/find-my-family-app
+!/find-my-family-web
+!/router-backend
