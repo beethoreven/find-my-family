@@ -11,7 +11,7 @@
 | 子系統 | Repo | 部署/產出 |
 |---|---|---|
 | Android App | [find-my-family-app](https://github.com/beethoreven/find-my-family-app) | APK（GitHub Release，直接安裝，不上 Play 商店） |
-| 網頁與後台 | [find-my-family-web](https://github.com/beethoreven/find-my-family-web) | GitHub Pages |
+| 網頁與後台 | [find-my-family-web](https://github.com/find-my-family/find-my-family-web) | GitHub Pages |
 | 後端 | [router-backend](https://github.com/beethoreven/router-backend) 的 `apps/find_my_family` | Render（與其他 App 共用一個服務，網址前綴 `/find-my-family`） |
 
 ### 使用方式
@@ -48,23 +48,24 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 
 #### Part A. 建立 GitHub repo 並推上去
 
-確認做過了：`https://github.com/beethoreven/find-my-family-app`、`…/find-my-family-web`、`…/find-my-family` 三個網址都打得開。
+確認做過了：`https://github.com/beethoreven/find-my-family-app`、`https://github.com/find-my-family/find-my-family-web`、`https://github.com/beethoreven/find-my-family` 三個網址都打得開。
 
-1. 到 <https://github.com/new> 建三個 **Public**、**空的**（不要勾 README、.gitignore、License）repo：`find-my-family-app`、`find-my-family-web`、`find-my-family`。
+1. 到 <https://github.com/account/organizations/new> 建一個免費的組織 `find-my-family`，網頁的 repo 放在它底下。GitHub Pages 的網址是「帳號或組織.github.io」，而瀏覽器的 `localStorage` 以這個來源區分、不看後面的路徑；網站有自己的來源，登入資料才不會和同一個帳號的其他網站共用。
+   再到 <https://github.com/new> 建三個 **Public**、**空的**（不要勾 README、.gitignore、License）repo：`find-my-family-web` 的 **Owner** 選組織 `find-my-family`；`find-my-family-app`、`find-my-family` 的 **Owner** 選個人帳號。
 2. 推兩個子 repo（各自在自己的資料夾提交過之後）：
    ```bash
    git -C find-my-family-app remote add origin https://github.com/beethoreven/find-my-family-app.git
    git -C find-my-family-app push -u origin main
    ```
    ```bash
-   git -C find-my-family-web remote add origin https://github.com/beethoreven/find-my-family-web.git
+   git -C find-my-family-web remote add origin https://github.com/find-my-family/find-my-family-web.git
    git -C find-my-family-web push -u origin main
    ```
 3. router-backend 的修改照它的流程開 pull request 合進 `main`（合進去就會自動部署，見 Part D）。
 4. 在 meta repo 掛上三個子模組並推上去：
    ```bash
    git submodule add https://github.com/beethoreven/find-my-family-app.git find-my-family-app
-   git submodule add https://github.com/beethoreven/find-my-family-web.git find-my-family-web
+   git submodule add https://github.com/find-my-family/find-my-family-web.git find-my-family-web
    git submodule add https://github.com/beethoreven/router-backend.git router-backend
    git commit -m "Add submodules"
    git remote add origin https://github.com/beethoreven/find-my-family.git
@@ -86,7 +87,7 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 1. 到 <https://console.cloud.google.com/projectcreate> 建一個專案，名稱 `find-my-family`。
 2. 到 <https://console.cloud.google.com/auth/branding> 設定同意畫面：應用程式名稱 `你在哪兒`、使用者支援 email 與開發人員聯絡 email 填你的信箱；**目標對象**選 **外部**。只用到名稱、email、頭像，不用送 Google 審查；在 <https://console.cloud.google.com/auth/audience> 按 **發布應用程式**，改成「實際運作中」，家人才能登入。
 3. 到 <https://console.cloud.google.com/auth/clients> 建三個用戶端（**建立用戶端**）：
-   - **網頁（正式）**：類型 **網頁應用程式**，名稱 `find-my-family-web`，**已授權的 JavaScript 來源**填 `https://beethoreven.github.io`。建好後複製**用戶端 ID**：它要填進後端（Part D）、網頁（Part E）、App（Part F），三個地方是同一個值。
+   - **網頁（正式）**：類型 **網頁應用程式**，名稱 `find-my-family-web`，**已授權的 JavaScript 來源**填 `https://find-my-family.github.io`。建好後複製**用戶端 ID**：它要填進後端（Part D）、網頁（Part E）、App（Part F），三個地方是同一個值。
    - **網頁（本機測試）**：類型 **網頁應用程式**，名稱 `find-my-family-web-local`，來源只填 `http://localhost:8010`。只給本機預覽網頁用；正式用戶端不放 localhost。
    - **Android**：類型 **Android**，名稱 `find-my-family-app`，套件名稱 `tw.com.tutorarthur.findmyfamily`，**SHA-1** 填正式簽署金鑰的指紋（Part F 第 2 步會印出來）。之後如果要用 debug 版測 Google 登入，再建一個 Android 用戶端填 debug 金鑰的 SHA-1。
 
@@ -107,7 +108,7 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 | `FIND_MY_FAMILY__DATABASE_URL` | 是 | Part B 複製的 Neon 連線字串 |
 | `FIND_MY_FAMILY__GOOGLE_CLIENT_ID` | 是 | Part C 的「網頁（正式）」用戶端 ID |
 | `FIND_MY_FAMILY__SESSION_SECRET` | 是 | 通行證的簽章金鑰（上面第 2 步產生）。換掉它，所有人都要重新登入 |
-| `FIND_MY_FAMILY__ALLOWED_ORIGINS` | 是 | `https://beethoreven.github.io` |
+| `FIND_MY_FAMILY__ALLOWED_ORIGINS` | 是 | `https://find-my-family.github.io` |
 | `FIND_MY_FAMILY__FIRST_ADMIN_EMAIL` | 是 | 第一位管理員的 Google 帳號 email。第一次登入時自動加進名單，永遠是管理員 |
 | `FIND_MY_FAMILY__REPORT_DISTANCE_M` | 否 | 移動多少公尺送一個點，預設 50 |
 | `FIND_MY_FAMILY__HEARTBEAT_MINUTES` | 否 | 靜止時多久送一次心跳，預設 30 |
@@ -122,14 +123,14 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 
 #### Part E. 網頁（GitHub Pages）
 
-確認做過了：`https://beethoreven.github.io/find-my-family-web/` 打得開，看得到「用 Google 登入」按鈕。
+確認做過了：`https://find-my-family.github.io/find-my-family-web/` 打得開，看得到「用 Google 登入」按鈕。
 
 1. 把 `find-my-family-web/js/config.js` 的 `googleClientId` 改成 Part C 的「網頁（正式）」用戶端 ID，提交並推上去：
    ```bash
    git -C find-my-family-web commit -am "Set Google client ID"
    git -C find-my-family-web push
    ```
-2. 到 <https://github.com/beethoreven/find-my-family-web/settings/pages>：**Source** 選 **Deploy from a branch**，**Branch** 選 `main`、資料夾 `/ (root)`，按 **Save**。約一分鐘後網址就會生效。
+2. 到 <https://github.com/find-my-family/find-my-family-web/settings/pages>：**Source** 選 **Deploy from a branch**，**Branch** 選 `main`、資料夾 `/ (root)`，按 **Save**。約一分鐘後網址就會生效。
 3. 用 `FIND_MY_FAMILY__FIRST_ADMIN_EMAIL` 的帳號登入，進「後台」把家人的 Google 帳號 email 加進名單。
 
 #### Part F. Android App
@@ -189,7 +190,7 @@ This repo isn't deployed itself; it mounts each subsystem as a git submodule. Ea
 | Subsystem | Repo | Deployed as |
 |---|---|---|
 | Android app | [find-my-family-app](https://github.com/beethoreven/find-my-family-app) | APK (GitHub Release, installed directly, not on the Play Store) |
-| Website and admin console | [find-my-family-web](https://github.com/beethoreven/find-my-family-web) | GitHub Pages |
+| Website and admin console | [find-my-family-web](https://github.com/find-my-family/find-my-family-web) | GitHub Pages |
 | Backend | `apps/find_my_family` in [router-backend](https://github.com/beethoreven/router-backend) | Render (one service shared with other apps, under the `/find-my-family` prefix) |
 
 ### Usage
@@ -226,23 +227,24 @@ Follow the parts in order. Each part starts with how to check it's already done,
 
 #### Part A. Create the GitHub Repos and Push
 
-Done when: `https://github.com/beethoreven/find-my-family-app`, `…/find-my-family-web` and `…/find-my-family` all open.
+Done when: `https://github.com/beethoreven/find-my-family-app`, `https://github.com/find-my-family/find-my-family-web` and `https://github.com/beethoreven/find-my-family` all open.
 
-1. At <https://github.com/new>, create three **Public**, **empty** repos (don't add a README, .gitignore or License): `find-my-family-app`, `find-my-family-web`, `find-my-family`.
+1. At <https://github.com/account/organizations/new>, create a free organization called `find-my-family`; the website's repo goes under it. A GitHub Pages address is "account or organization.github.io", and a browser's `localStorage` is separated by that origin, not by the path after it; with an origin of its own, the website doesn't share its sign-in data with other sites of the same account.
+   Then, at <https://github.com/new>, create three **Public**, **empty** repos (don't add a README, .gitignore or License): `find-my-family-web` with the organization `find-my-family` as its **Owner**; `find-my-family-app` and `find-my-family` with your personal account as the **Owner**.
 2. Push the two part repos (after committing in each folder):
    ```bash
    git -C find-my-family-app remote add origin https://github.com/beethoreven/find-my-family-app.git
    git -C find-my-family-app push -u origin main
    ```
    ```bash
-   git -C find-my-family-web remote add origin https://github.com/beethoreven/find-my-family-web.git
+   git -C find-my-family-web remote add origin https://github.com/find-my-family/find-my-family-web.git
    git -C find-my-family-web push -u origin main
    ```
 3. Merge the router-backend changes into its `main` through a pull request, following that repo's process (merging deploys it automatically; see Part D).
 4. Mount the three submodules in the meta repo and push it:
    ```bash
    git submodule add https://github.com/beethoreven/find-my-family-app.git find-my-family-app
-   git submodule add https://github.com/beethoreven/find-my-family-web.git find-my-family-web
+   git submodule add https://github.com/find-my-family/find-my-family-web.git find-my-family-web
    git submodule add https://github.com/beethoreven/router-backend.git router-backend
    git commit -m "Add submodules"
    git remote add origin https://github.com/beethoreven/find-my-family.git
@@ -264,7 +266,7 @@ Done when: <https://console.cloud.google.com/apis/credentials> lists the three f
 1. At <https://console.cloud.google.com/projectcreate>, create a project named `find-my-family`.
 2. At <https://console.cloud.google.com/auth/branding>, set up the consent screen: app name `你在哪兒`, your email as the user support and developer contact email; **Audience** **External**. Only name, email and picture are requested, so no Google review is needed; at <https://console.cloud.google.com/auth/audience> click **Publish app** to move it to "In production" so family members can sign in.
 3. At <https://console.cloud.google.com/auth/clients>, create three clients (**Create client**):
-   - **Web (production)**: type **Web application**, name `find-my-family-web`, **Authorized JavaScript origins** `https://beethoreven.github.io`. Copy its **Client ID**: it goes into the backend (Part D), the website (Part E) and the app (Part F) — the same value in all three.
+   - **Web (production)**: type **Web application**, name `find-my-family-web`, **Authorized JavaScript origins** `https://find-my-family.github.io`. Copy its **Client ID**: it goes into the backend (Part D), the website (Part E) and the app (Part F) — the same value in all three.
    - **Web (local testing)**: type **Web application**, name `find-my-family-web-local`, the only origin `http://localhost:8010`. Only for previewing the website locally; the production client never lists localhost.
    - **Android**: type **Android**, name `find-my-family-app`, package name `tw.com.tutorarthur.findmyfamily`, **SHA-1** the fingerprint of the release signing key (printed in Part F step 2). To test Google sign-in with a debug build later, add another Android client with the debug key's SHA-1.
 
@@ -285,7 +287,7 @@ Done when: `https://router-backend-3hl2.onrender.com/find-my-family/ready` answe
 | `FIND_MY_FAMILY__DATABASE_URL` | Yes | The Neon connection string from Part B |
 | `FIND_MY_FAMILY__GOOGLE_CLIENT_ID` | Yes | The "Web (production)" client ID from Part C |
 | `FIND_MY_FAMILY__SESSION_SECRET` | Yes | The pass signing key (step 2 above). Changing it signs everyone out |
-| `FIND_MY_FAMILY__ALLOWED_ORIGINS` | Yes | `https://beethoreven.github.io` |
+| `FIND_MY_FAMILY__ALLOWED_ORIGINS` | Yes | `https://find-my-family.github.io` |
 | `FIND_MY_FAMILY__FIRST_ADMIN_EMAIL` | Yes | The first admin's Google account email. Added to the list on first sign-in and always an admin |
 | `FIND_MY_FAMILY__REPORT_DISTANCE_M` | No | Metres moved before a point is sent; default 50 |
 | `FIND_MY_FAMILY__HEARTBEAT_MINUTES` | No | Minutes between heartbeats while stationary; default 30 |
@@ -300,14 +302,14 @@ The backend hands the reporting thresholds to the app and the website, so changi
 
 #### Part E. Website (GitHub Pages)
 
-Done when: `https://beethoreven.github.io/find-my-family-web/` opens and shows the "Sign in with Google" button.
+Done when: `https://find-my-family.github.io/find-my-family-web/` opens and shows the "Sign in with Google" button.
 
 1. Set `googleClientId` in `find-my-family-web/js/config.js` to the "Web (production)" client ID from Part C, then commit and push:
    ```bash
    git -C find-my-family-web commit -am "Set Google client ID"
    git -C find-my-family-web push
    ```
-2. At <https://github.com/beethoreven/find-my-family-web/settings/pages>: **Source** **Deploy from a branch**, **Branch** `main`, folder `/ (root)`, click **Save**. The URL works after about a minute.
+2. At <https://github.com/find-my-family/find-my-family-web/settings/pages>: **Source** **Deploy from a branch**, **Branch** `main`, folder `/ (root)`, click **Save**. The URL works after about a minute.
 3. Sign in with the `FIND_MY_FAMILY__FIRST_ADMIN_EMAIL` account, open the admin console and add each family member's Google account email.
 
 #### Part F. Android App

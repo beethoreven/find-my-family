@@ -3,7 +3,7 @@
 	url = https://github.com/beethoreven/find-my-family-app.git
 [submodule "find-my-family-web"]
 	path = find-my-family-web
-	url = https://github.com/beethoreven/find-my-family-web.git
+	url = https://github.com/find-my-family/find-my-family-web.git
 [submodule "router-backend"]
 	path = router-backend
 	url = https://github.com/beethoreven/router-backend.git
