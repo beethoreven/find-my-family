@@ -114,8 +114,11 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 | `FIND_MY_FAMILY__OFFLINE_AFTER_MINUTES` | 否 | 多久沒有任何回報算失去聯絡，預設 60 |
 | `FIND_MY_FAMILY__WEB_IGNORE_MINUTES` | 否 | 手機多久內回報過，就不採用網頁的位置，預設 30 |
 | `FIND_MY_FAMILY__STAY_MINUTES` | 否 | 停多久算停留點，預設 15 |
+| `FIND_MY_FAMILY__MAX_STORED_POINTS` | 否 | 每個人 24 小時內最多存幾個位置點，預設 10000（正常的手機一天最多 5760 個）。超過時後端先不收，App 會留著晚點再送 |
+| `FIND_MY_FAMILY__UNKNOWN_LOGINS_PER_DAY` | 否 | 不在名單上的帳號，全部加起來一天最多幾次會查資料庫並留下登入紀錄，預設 20；之後直接拒絕 |
+| `ROUTER_REQUESTS_PER_IP_PER_DAY` | 否 | 整個 router-backend 共用，不加前綴：每個 IP 每天（台北時間）最多幾次請求，預設 10000 |
 
-回報門檻由後端下發給 App 與網頁，改這些變數不用發新版 App。
+回報門檻由後端下發給 App 與網頁，改這些變數不用發新版 App。選填的變數都有預設值，不設也能運作。
 
 #### Part E. 網頁（GitHub Pages）
 
@@ -170,7 +173,8 @@ meta repo 記的是每個子模組「指到哪一個 commit」，不是子模組
 - 走動超過 50 公尺，另一個家人的地圖上 1 分鐘內出現新的位置。
 - 手機放著不動 1 小時，網頁上這個人沒有顯示「失去聯絡」。
 - 關掉手機網路走一段路再打開，軌跡頁看得到那一段補上的點。
-- 在後台把一位家人移出，他的 App 下一次更新時登出，網頁地圖上也看不到他。
+- 在後台把一位家人移出，他的 App 下一次更新時登出，網頁地圖上也看不到他。恢復之後，他要重新登入。
+- 在地圖頁按「登出所有裝置」，這個瀏覽器和自己的手機都會登出；重新登入之後，手機恢復回報位置。
 
 ---
 
@@ -288,8 +292,11 @@ Done when: `https://router-backend-3hl2.onrender.com/find-my-family/ready` answe
 | `FIND_MY_FAMILY__OFFLINE_AFTER_MINUTES` | No | Minutes without any report before someone shows as lost; default 60 |
 | `FIND_MY_FAMILY__WEB_IGNORE_MINUTES` | No | Website points are ignored while the phone reported within this many minutes; default 30 |
 | `FIND_MY_FAMILY__STAY_MINUTES` | No | Minutes in one place before it counts as a stay; default 15 |
+| `FIND_MY_FAMILY__MAX_STORED_POINTS` | No | The most location points kept per person within 24 hours; default 10000 (a phone normally sends at most 5760 a day). Past it the backend doesn't take more for now, and the app keeps them and sends them later |
+| `FIND_MY_FAMILY__UNKNOWN_LOGINS_PER_DAY` | No | How many sign-ins a day by accounts not on the list, all together, are looked up in the database and recorded; default 20. After that they are refused straight away |
+| `ROUTER_REQUESTS_PER_IP_PER_DAY` | No | Shared by the whole router-backend, no app prefix: the most requests one IP may send per day (Taipei time); default 10000 |
 
-The backend hands the reporting thresholds to the app and the website, so changing them needs no new app version.
+The backend hands the reporting thresholds to the app and the website, so changing them needs no new app version. Every optional variable has a default and can be left unset.
 
 #### Part E. Website (GitHub Pages)
 
@@ -344,4 +351,5 @@ Done when: "你在哪兒" is installed on a phone, signs in with Google and show
 - Walking more than 50 metres shows a new position on another family member's map within a minute.
 - Leaving a phone still for an hour doesn't make that person show as lost on the website.
 - Turning off the phone's network, walking a stretch and turning it back on fills in that stretch on the trail page.
-- Removing a family member in the admin console signs their app out at its next refresh, and they disappear from the website's map.
+- Removing a family member in the admin console signs their app out at its next refresh, and they disappear from the website's map. Once restored, they have to sign in again.
+- "登出所有裝置" (sign out of all devices) on the map page signs out this browser and your own phone; after signing in again, the phone resumes reporting.
